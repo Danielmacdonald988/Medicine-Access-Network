@@ -29,6 +29,8 @@ import { createServerSupabaseClient } from '@/lib/supabaseServer'
 import { getProfileImageUrl } from '@/lib/profile-media'
 import { getDirectContactLinks } from '@/lib/direct-contact'
 import { DirectContactLinks } from '@/components/profile/DirectContactLinks'
+import { profileStructuredData, profileTitle } from '@/lib/profile-seo'
+import { serializeStructuredData } from '@/lib/organization-identity'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -47,7 +49,7 @@ export async function generateMetadata({
   // on this view at all).
   const { data } = await supabase
     .from('facilitator_public_profiles')
-    .select('display_name, bio, location, modalities, image_paths')
+    .select('display_name, bio, location, modalities, image_paths, remote_available')
     .eq('id', id)
     .maybeSingle()
 
@@ -68,12 +70,14 @@ export async function generateMetadata({
   const description = (bioText ? `${data.display_name} — ${bioText}` : summary).slice(0, 160)
   const photoUrl = getProfileImageUrl(data.image_paths?.[0])
 
+  const title = profileTitle(data.display_name, profileServices(data.modalities), data.location, data.remote_available)
+
   return {
-    title: data.display_name,
+    title,
     description,
     alternates: { canonical: `/facilitators/${id}` },
     openGraph: {
-      title: data.display_name,
+      title,
       description,
       url: `/facilitators/${id}`,
       type: 'profile',
@@ -81,7 +85,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary',
-      title: data.display_name,
+      title,
       description,
       images: photoUrl ? [photoUrl] : undefined,
     },
@@ -211,8 +215,22 @@ export default async function FacilitatorProfilePage({ params, searchParams }: P
   const primaryPhotoUrl = photoUrls[0]
   const hasDirectContact = getDirectContactLinks(facilitator).length > 0
 
+  const structuredData = profileStructuredData({
+    id: facilitator.id,
+    display_name: facilitator.display_name,
+    bio: facilitator.bio,
+    location: facilitator.location,
+    services: profileServices(facilitator.modalities ?? []),
+    imageUrl: primaryPhotoUrl,
+    publicLinks: [facilitator.website_url, facilitator.linkedin_url, facilitator.instagram_url, facilitator.facebook_url],
+  })
+
   return (
     <div className="network-shell py-8 sm:py-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeStructuredData(structuredData) }}
+      />
       <nav aria-label="Guide navigation" className="mb-6 flex flex-wrap items-center gap-x-6">
       {returnTo && <Link href={returnTo} lang="en" className="inline-flex min-h-11 items-center text-sm font-medium text-emerald-700 underline-offset-4 hover:underline">← Back to your results</Link>}
       <Link
