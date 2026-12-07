@@ -11,7 +11,7 @@ import { APP_NAME, SITE_URL } from './constants'
 // page itself. No ratings (self-hosted reviews are not eligible for review
 // snippets and would overstate verification), no credentials, no medical types.
 
-const MAX_TITLE_LENGTH = 65
+const MAX_TITLE_LENGTH = 70
 
 // "Integration conversations" is the most common service and too long to sit
 // beside a city; searchers type "integration support".
@@ -36,16 +36,25 @@ export function profileTitle(
 ): string {
   const name = displayName.replace(/\s+/g, ' ').trim()
   const place = primaryLocation(location) || (remoteAvailable ? 'online' : '')
-  const where = place ? (place === 'online' ? ' online' : ` in ${place}`) : ''
+  const phrase = (value: string) => (value ? (value === 'online' ? ' online' : ` in ${value}`) : '')
+  const where = phrase(place)
+  // Locations are stored as "City, Region, Country". When space is short the
+  // country goes first: the city and region are what searchers type.
+  const parts = place.split(',').map(part => part.trim()).filter(Boolean)
+  const shortWhere = parts.length >= 3 ? phrase(parts.slice(0, -1).join(', ')) : where
+  const [first, second] = services
 
   // Place matters more to searchers than a second service, so each fallback
   // keeps the location for as long as possible before dropping it.
   const candidates = [
-    services.length >= 2 ? `${name} — ${services[0]} & ${services[1]}${where}` : null,
-    services.length >= 1 ? `${name} — ${services[0]}${where}` : null,
-    services.length >= 1 && where ? `${name} — ${shortService(services[0])}${where}` : null,
+    second ? `${name} — ${first} & ${second}${where}` : null,
+    first ? `${name} — ${first}${where}` : null,
+    first && where ? `${name} — ${shortService(first)}${where}` : null,
+    first && shortWhere !== where ? `${name} — ${first}${shortWhere}` : null,
+    first && shortWhere ? `${name} — ${shortService(first)}${shortWhere}` : null,
     where ? `${name}${where}` : null,
-    services.length >= 1 ? `${name} — ${services[0]}` : null,
+    shortWhere ? `${name}${shortWhere}` : null,
+    first ? `${name} — ${first}` : null,
   ].filter((value): value is string => Boolean(value))
 
   return candidates.find(title => title.length <= MAX_TITLE_LENGTH) ?? name

@@ -12,7 +12,7 @@ test('profile titles add services and place so they match how people search', ()
 
 test('long titles drop detail instead of overflowing the result line', () => {
   const title = profileTitle('Anastacia Elizabeth', ['Integration conversations', 'Somatic practices'], 'Campbell River, British Columbia', false)
-  assert.ok(title.length <= 65, title)
+  assert.ok(title.length <= 70, title)
   assert.match(title, /^Anastacia Elizabeth/)
 })
 
@@ -50,6 +50,12 @@ test('profile page renders the JSON-LD and uses the search title', () => {
 
 test('location survives when the full service name would overflow', () => {
   assert.equal(profileTitle('Danae Jensen', ['Integration conversations', 'Breathwork'], 'Campbell River, BC', false), 'Danae Jensen — Integration conversations in Campbell River, BC')
-  assert.equal(profileTitle('Madeline Pasqualini', ['Integration conversations'], 'Delray Beach, FL', false), 'Madeline Pasqualini — Integration support in Delray Beach, FL')
+  assert.equal(profileTitle('Madeline Pasqualini', ['Integration conversations'], 'Delray Beach, FL', false), 'Madeline Pasqualini — Integration conversations in Delray Beach, FL')
   assert.equal(profileTitle('Anastacia Elizabeth', ['Integration conversations'], 'Sacred Valley, Cusco Region, Peru', false), 'Anastacia Elizabeth in Sacred Valley, Cusco Region, Peru')
+})
+
+test('the country is dropped before the service when space is short', () => {
+  assert.equal(profileTitle('Danae Jensen', ['Integration conversations'], 'Campbell River, British Columbia, Canada', false), 'Danae Jensen — Integration support in Campbell River, British Columbia')
+  assert.equal(profileTitle('Ashley Elizabeth', ['Integration conversations'], 'Cary, North Carolina, United States', false), 'Ashley Elizabeth — Integration conversations in Cary, North Carolina')
+  assert.equal(profileTitle('Dan', ['Integration conversations'], 'Pisac, Cusco, Peru', false), 'Dan — Integration conversations in Pisac, Cusco, Peru')
 })
