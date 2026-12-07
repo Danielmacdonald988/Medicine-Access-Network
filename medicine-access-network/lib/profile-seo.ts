@@ -11,7 +11,17 @@ import { APP_NAME, SITE_URL } from './constants'
 // page itself. No ratings (self-hosted reviews are not eligible for review
 // snippets and would overstate verification), no credentials, no medical types.
 
-const MAX_TITLE_LENGTH = 60
+const MAX_TITLE_LENGTH = 65
+
+// "Integration conversations" is the most common service and too long to sit
+// beside a city; searchers type "integration support".
+const SHORT_SERVICE_NAMES: Record<string, string> = {
+  'Integration conversations': 'Integration support',
+}
+
+function shortService(service: string): string {
+  return SHORT_SERVICE_NAMES[service] ?? service
+}
 
 export function primaryLocation(location: string | null | undefined): string {
   if (!location) return ''
@@ -28,11 +38,14 @@ export function profileTitle(
   const place = primaryLocation(location) || (remoteAvailable ? 'online' : '')
   const where = place ? (place === 'online' ? ' online' : ` in ${place}`) : ''
 
+  // Place matters more to searchers than a second service, so each fallback
+  // keeps the location for as long as possible before dropping it.
   const candidates = [
     services.length >= 2 ? `${name} — ${services[0]} & ${services[1]}${where}` : null,
     services.length >= 1 ? `${name} — ${services[0]}${where}` : null,
-    services.length >= 1 ? `${name} — ${services[0]}` : null,
+    services.length >= 1 && where ? `${name} — ${shortService(services[0])}${where}` : null,
     where ? `${name}${where}` : null,
+    services.length >= 1 ? `${name} — ${services[0]}` : null,
   ].filter((value): value is string => Boolean(value))
 
   return candidates.find(title => title.length <= MAX_TITLE_LENGTH) ?? name

@@ -12,7 +12,7 @@ test('profile titles add services and place so they match how people search', ()
 
 test('long titles drop detail instead of overflowing the result line', () => {
   const title = profileTitle('Anastacia Elizabeth', ['Integration conversations', 'Somatic practices'], 'Campbell River, British Columbia', false)
-  assert.ok(title.length <= 60, title)
+  assert.ok(title.length <= 65, title)
   assert.match(title, /^Anastacia Elizabeth/)
 })
 
@@ -46,4 +46,10 @@ test('profile page renders the JSON-LD and uses the search title', () => {
   const page = readFileSync(new URL('../app/facilitators/[id]/page.tsx', import.meta.url), 'utf8')
   assert.match(page, /serializeStructuredData\(structuredData\)/)
   assert.match(page, /profileTitle\(/)
+})
+
+test('location survives when the full service name would overflow', () => {
+  assert.equal(profileTitle('Danae Jensen', ['Integration conversations', 'Breathwork'], 'Campbell River, BC', false), 'Danae Jensen — Integration conversations in Campbell River, BC')
+  assert.equal(profileTitle('Madeline Pasqualini', ['Integration conversations'], 'Delray Beach, FL', false), 'Madeline Pasqualini — Integration support in Delray Beach, FL')
+  assert.equal(profileTitle('Anastacia Elizabeth', ['Integration conversations'], 'Sacred Valley, Cusco Region, Peru', false), 'Anastacia Elizabeth in Sacred Valley, Cusco Region, Peru')
 })
