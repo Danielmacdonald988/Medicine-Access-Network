@@ -22,7 +22,7 @@ test('only the two verified substantial resource changes have sitemap dates', ()
 test('sitemap uses verified resource dates without changing other date behavior', () => {
   const source = readFileSync(new URL('../app/sitemap.ts', import.meta.url), 'utf8')
   assert.match(source, /lastModified: getVerifiedResourceContentDate\(r.slug\)/)
-  assert.match(source, /lastModified: '2026-11-07'/)
+  assert.match(source, /lastModified: '2026-12-07'/)
   assert.match(source, /lastModified: f.created_at/)
   assert.doesNotMatch(source, /new Date\(|Date.now\(/)
 })

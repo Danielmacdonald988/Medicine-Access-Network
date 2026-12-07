@@ -1,17 +1,49 @@
 import { EducationalAttribution } from '@/components/educational-attribution'
+import { FacilitatorCard } from '@/components/cards/FacilitatorCard'
+import { INTEGRATION_DIRECTORY_HREF, loadIntegrationGuides } from '@/lib/integration-support'
+import { serializeStructuredData } from '@/lib/organization-identity'
+import { psychedelicFacilitatorStructuredData, PSYCHEDELIC_FACILITATOR_FAQ } from '@/lib/psychedelic-facilitator'
+import { INTEGRATION_SERVICE } from '@/lib/seeker-navigation'
+import { createServerSupabaseClient } from '@/lib/supabaseServer'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { Suspense } from 'react'
 
 export const metadata: Metadata = {
-  title: 'Psychedelic Facilitator: Roles, Credentials & Finding Support',
-  description: 'What does psychedelic facilitator mean? Compare preparation and integration support, understand role boundaries, and ask practical questions before choosing a guide.',
+  title: 'What Is a Psychedelic Facilitator? Roles, Credentials & Red Flags',
+  description: 'What a psychedelic facilitator does, how the role differs from a therapist, what “licensed” means, red flags to watch for and questions to ask before choosing a guide.',
   alternates: { canonical: '/psychedelic-facilitator' },
 }
 
 const linkStyle = 'inline-flex min-h-11 items-center text-emerald-800 underline underline-offset-4'
 
-export default function PsychedelicFacilitatorPage() {
+const GUIDE_PREVIEW_LIMIT = 4
+
+// A few live profiles turn a definition page into a starting point. Nothing
+// renders if the query fails or there are no matching public profiles.
+async function IntegrationGuidePreview() {
+  let guides: Awaited<ReturnType<typeof loadIntegrationGuides>>['guides'] = []
+  let total = 0
+  try {
+    const result = await loadIntegrationGuides(await createServerSupabaseClient())
+    if (result.status === 'unavailable') return null
+    guides = result.guides.slice(0, GUIDE_PREVIEW_LIMIT)
+    total = result.total
+  } catch {
+    return null
+  }
+  if (!guides.length) return null
+  return <section aria-labelledby="guides-heading">
+    <h2 id="guides-heading" className="text-2xl font-medium text-stone-900">Guides who list integration conversations</h2>
+    <p className="mt-2 mb-4 text-sm leading-relaxed text-stone-600">Showing {guides.length} of {total} profiles, alphabetically. Profiles are self-reported and placement is not a recommendation or quality rating. Use the questions above before you choose.</p>
+    <div className="grid gap-3">{guides.map(guide => <FacilitatorCard key={guide.id} facilitator={guide} returnTo="/psychedelic-facilitator" service={INTEGRATION_SERVICE} />)}</div>
+    <Link href={INTEGRATION_DIRECTORY_HREF} className={`${linkStyle} mt-3`}>See all integration profiles →</Link>
+  </section>
+}
+
+export default async function PsychedelicFacilitatorPage() {
   return <article lang="en" className="network-shell max-w-4xl space-y-9 py-8 sm:py-12">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(psychedelicFacilitatorStructuredData()) }} />
     <header>
       <p className="text-xs font-semibold uppercase tracking-widest text-emerald-800">Understand your options</p>
       <h1 className="mt-3 text-3xl font-medium tracking-tight text-stone-900 sm:text-5xl">What is a psychedelic facilitator?</h1>
@@ -54,6 +86,37 @@ export default function PsychedelicFacilitatorPage() {
       <p className="mt-4 leading-relaxed text-stone-600">Keep diagnoses, medication lists, trauma details and substance-use history out of a first platform message. Ask how any necessary private intake is handled before sharing sensitive information. An inquiry does not book a session, charge you or guarantee a reply.</p>
       <Link href="/resources/questions-to-ask" className={`${linkStyle} mt-2`}>Use the full comparison checklist</Link>
     </section>
+
+    <section aria-labelledby="red-flags-heading" className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 sm:p-8">
+      <h2 id="red-flags-heading" className="text-2xl font-medium text-stone-900">Red flags to watch for</h2>
+      <p className="mt-3 leading-relaxed text-stone-600">No checklist can guarantee safety, but these are reasons to slow down or look elsewhere:</p>
+      <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-stone-600">
+        <li>Promises of healing, cures or guaranteed results.</li>
+        <li>Offers to supply or source a substance, or pressure to take one.</li>
+        <li>Advice to stop or change prescribed medication, or to avoid your doctor.</li>
+        <li>Pressure to pay, commit or share private details before you are ready.</li>
+        <li>Vague answers about training, boundaries or what happens if something goes wrong.</li>
+        <li>Requests for secrecy, or sexual or romantic contact.</li>
+      </ul>
+      <Link href="/resources/red-flags" className={`${linkStyle} mt-2`}>Read the full red-flags guide</Link>
+    </section>
+
+    <section aria-labelledby="faq-heading">
+      <h2 id="faq-heading" className="text-2xl font-medium text-stone-900">Common questions</h2>
+      <div className="mt-4 space-y-5">
+        {PSYCHEDELIC_FACILITATOR_FAQ.map(item => <div key={item.q}>
+          <h3 className="font-semibold text-stone-900">{item.q}</h3>
+          <p className="mt-1 leading-relaxed text-stone-600">{item.a}</p>
+        </div>)}
+      </div>
+      <div className="mt-3 flex flex-col items-start">
+        <Link href="/resources/integration-support-cost" className={linkStyle}>How integration fees work</Link>
+        <Link href="/resources/colorado-facilitator-license-check" className={linkStyle}>How to check a Colorado facilitator license</Link>
+        <Link href="/resources/certificate-vs-license" className={linkStyle}>Certificate vs. license: what each one means</Link>
+      </div>
+    </section>
+
+    <Suspense><IntegrationGuidePreview /></Suspense>
 
     <nav aria-label="Explore preparation and integration" className="flex flex-col items-start border-t border-stone-200 pt-5">
       <Link href="/integration-support" className={linkStyle}>Compare guides who list integration conversations</Link>
