@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Compass, MessageCircle, Bookmark, BookOpen, Sprout, Globe2 } from "lucide-react";
 import { organizationStructuredData, serializeStructuredData } from "@/lib/organization-identity";
 import { getTranslation } from "@/lib/i18n/server";
 import { APP_NAME, APP_TAGLINE, SITE_URL } from "@/lib/constants";
-import { HomeSearch } from "@/components/search/HomeSearch";
+import { InfiniteJourney } from "@/components/experience/InfiniteJourney";
+import { DiscoveryFeed } from "@/components/experience/DiscoveryFeed";
 import { SupportFinder } from "@/components/search/SupportFinder";
 import { FacilitatorCard } from "@/components/cards/FacilitatorCard";
 import { createServerSupabaseClient } from "@/lib/supabaseServer";
@@ -64,26 +64,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Dir
   return (
     <div className={styles.home}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(organizationStructuredData()) }} />
-      <section className={styles.hero} aria-labelledby="home-heading">
-        <div className={styles.heroLandscape} aria-hidden="true">
-          <Image src="/forest-path-hero.webp" alt="" fill sizes="(max-width: 760px) 100vw, 70vw" preload className={styles.heroImage} />
-        </div>
-        <div className={styles.heroVeil} aria-hidden="true" />
-        <div className={`network-shell ${styles.heroInner}`}>
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><Sprout size={17} aria-hidden="true" />{t("Human connection. Your own path.")}</p>
-            <h1 id="home-heading">{t("Find your people.")}<br /><em>{t("Find your way.")}</em></h1>
-            <p className={styles.heroDescription}>{t("Meaningful experiences deserve thoughtful support. Discover people who can meet you where you are — in preparation, integration, and everyday life.")}</p>
-            <div className={styles.heroActions}>
-              <Link href="/facilitators" className={styles.primaryButton}>{t("Explore the guides")}</Link>
-              <Link href="#find-your-start" className={styles.ghostButton}>{t("Help me get started")}</Link>
-            </div>
-            <p className={styles.heroNote}>{t("A directory for adults. Free to explore. No account needed.")}</p>
-          </div>
-          <div className={styles.imageCaption} aria-hidden="true"><span>{t("Space to explore.")}</span><span>{t("People to connect with.")}</span></div>
-          <HomeSearch />
-        </div>
-      </section>
+      <InfiniteJourney />
+      <DiscoveryFeed />
 
       <div className={styles.principles}>
         <div className="network-shell"><span><Compass size={18} aria-hidden="true" />{t("Explore at your own pace")}</span><span><MessageCircle size={18} aria-hidden="true" />{t("Connect directly with guides")}</span><span><Globe2 size={18} aria-hidden="true" />{t("Discover online & local support")}</span></div>

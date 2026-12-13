@@ -22,11 +22,13 @@ import { useRef, useState } from "react";
 import { SavedGuidesLink } from "@/components/saved/SavedGuidesLink";
 
 const navLinks = [
+  { href: "/concierge", label: "AI concierge" },
   { href: "/facilitators", label: "Explore support" },
-  { href: "/integration-support", label: "Integration" },
   { href: "/resources", label: "Safety library" },
   { href: "/about", label: "Our approach" },
 ];
+
+const supplementalNavLinks = [{ href: "/integration-support", label: "Integration" }];
 
 interface NavbarProps {
   user?: { full_name: string; email: string; role: string } | null;
@@ -174,8 +176,8 @@ export function Navbar({ user }: NavbarProps) {
 
           <div className={styles.mobileActions}>
             {!user && (
-              <Link href="/facilitators" className={styles.mobileExplore}>
-                {t("Explore support")}
+              <Link href="/concierge" className={styles.mobileExplore}>
+                {t("AI concierge")}
               </Link>
             )}
           {/* Mobile menu toggle */}
@@ -215,7 +217,7 @@ export function Navbar({ user }: NavbarProps) {
                 <div className="pb-3">
                   <LanguageSelector />
                 </div>
-                {navLinks.map(({ href, label }) => (
+                {[...navLinks, ...supplementalNavLinks].map(({ href, label }) => (
                   <Link
                     key={href}
                     href={href}
