@@ -38,10 +38,6 @@ export async function Footer() {
   return (
     <footer className={styles.footer}>
       <div className="network-shell">
-        <div className={styles.footerInvitation}>
-          <h2>{t("A little more connection.")}<br /><span>{t("A world of possibility.")}</span></h2>
-          <Link href="/facilitators" className={styles.footerExplore}>{t("Explore support")}</Link>
-        </div>
         <div className={styles.footerGrid}>
           <div className={styles.footerBrand}>
             <Link href="/" aria-label={t("{appName} home", { appName: APP_NAME })} className={styles.brand}>

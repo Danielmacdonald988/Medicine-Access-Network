@@ -1,4 +1,5 @@
 .finder {
+  overflow-wrap: anywhere;
   --finder-forest: #163d30;
   --finder-lime: #d9f6a4;
   display: grid;

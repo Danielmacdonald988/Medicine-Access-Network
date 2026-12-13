@@ -27,7 +27,7 @@ export function FacilitatorCard({ facilitator: f, returnTo, service }: { facilit
 
   return (
     <article className={styles.card}>
-      <div className={styles.portrait}>
+      <div className={`${styles.portrait} ${!photo ? styles.monogramPortrait : ""}`}>
         <Link href={href} tabIndex={-1} aria-hidden="true" className={styles.photo}>
           <Avatar className={styles.avatar}>
             {photo && <AvatarImage src={photo} alt="" loading="lazy" decoding="async" className={styles.image} />}

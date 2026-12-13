@@ -20,16 +20,16 @@ export async function HomeSearch() {
           <div>
             <label htmlFor="home-support">{t("What kind of support?")}</label>
             <div className={styles.selectWrap}>
-              <select id="home-support" name="q" defaultValue="">
+              <select id="home-support" name="modality" defaultValue="">
                 <option value="">{t("All practices")}</option>
-                <option value="preparation">
+                <option value="Preparation education">
                   {t("Psychedelic preparation")}
                 </option>
-                <option value="integration">{t("Integration")}</option>
-                <option value="breathwork">{t("Breathwork")}</option>
-                <option value="somatic">{t("Somatic practices")}</option>
-                <option value="meditation">{t("Meditation")}</option>
-                <option value="recovery">{t("Recovery support")}</option>
+                <option value="Integration conversations">{t("Integration")}</option>
+                <option value="Breathwork">{t("Breathwork")}</option>
+                <option value="Somatic practices">{t("Somatic practices")}</option>
+                <option value="Meditation & mindfulness">{t("Meditation")}</option>
+                <option value="Peer recovery support">{t("Recovery support")}</option>
               </select>
               <ChevronDown size={16} aria-hidden />
             </div>

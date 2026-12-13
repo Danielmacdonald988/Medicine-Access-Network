@@ -114,3 +114,8 @@
   .card, .image, .services a, .view { transition: none; }
   .card:hover .image { transform: none; }
 }
+
+/* Keep profiles without uploaded photographs compact and intentional. */
+.monogramPortrait { aspect-ratio: auto; height: 10rem; }
+.monogramPortrait .fallback { justify-content: flex-start; align-items: flex-start; padding: 1.4rem 1.5rem; font-family: Georgia, serif; font-size: 3.2rem; background: radial-gradient(ellipse at 100% 0%, #d9efbd 0%, transparent 65%), #e6ede0; }
+.monogramPortrait::after { content: ""; position: absolute; right: -2rem; top: -3rem; width: 11rem; height: 11rem; border: 1px solid #637d4f26; border-radius: 50%; box-shadow: 0 0 0 1.5rem #637d4f08, 0 0 0 3rem #637d4f06; pointer-events: none; }
