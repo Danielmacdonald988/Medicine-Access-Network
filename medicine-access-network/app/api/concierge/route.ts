@@ -11,7 +11,9 @@ export const maxDuration = 40
 
 export async function POST(request: Request) {
   return handleConciergeRequest(request, {
-    available: () => process.env.TFN_AI_ENABLED !== 'false' && Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN),
+    // On deployed Vercel Functions the SDK reads the per-request OIDC token
+    // from platform request context, not necessarily an environment variable.
+    available: () => process.env.TFN_AI_ENABLED !== 'false' && Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL === '1'),
     limit: async (req) => {
       try {
         return await enforceConciergeRateLimit(req, process.env.VERCEL_ENV === 'preview' ? undefined : createAdminSupabaseClient())

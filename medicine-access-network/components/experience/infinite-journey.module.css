@@ -51,7 +51,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: url('/forest-path-hero.webp') 57% 55% / 150% auto no-repeat;
+  background: url('/forest-path-hero.webp') 57% 55% / cover no-repeat;
   mask-image: radial-gradient(ellipse closest-side at center, transparent 61%, #0008 68%, #000 84%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse closest-side at center, transparent 61%, #0008 68%, #000 84%, transparent 100%);
   opacity: .8;
@@ -128,6 +128,8 @@
 }
 @media(max-width: 600px) { .journey { --journey-header-height: 4.5rem; } }
 @media(max-height: 680px) {
+  .landscape { transform: none !important; }
+  .portal { display: none; }
   .journey { height: auto; min-height: 0; }
   .viewport { position: relative; top: 0; height: auto; min-height: calc(100svh - var(--journey-header-height)); }
   .scrollCue,.progressTrack { display: none; }
