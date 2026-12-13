@@ -49,11 +49,11 @@
 }
 
 :root {
-  --background: #faf9f4;
+  --background: #fbfcf8;
   --foreground: #203e34;
-  --card: #fffefa;
+  --card: #ffffff;
   --card-foreground: #203e34;
-  --popover: #fffefa;
+  --popover: #ffffff;
   --popover-foreground: #203e34;
   --primary: #244c3e;
   --primary-foreground: #ffffff;
@@ -85,7 +85,7 @@
 
 /* Keep existing application screens in the same forest and cream palette. */
 @theme {
-  --color-stone-50: #faf9f4;
+  --color-stone-50: #fbfcf8;
   --color-stone-100: #f0f1e9;
   --color-stone-200: #d9ded1;
   --color-stone-300: #bbc5b1;

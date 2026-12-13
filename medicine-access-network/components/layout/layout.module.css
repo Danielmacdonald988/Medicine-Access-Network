@@ -1,0 +1,73 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: 100%;
+  border-bottom: 1px solid #163d301a;
+  background: #fafcf9f5;
+  backdrop-filter: blur(18px);
+  color: #163d30;
+}
+.headerInner {
+  display: flex;
+  min-height: 5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.brand { display: inline-flex; flex-shrink: 0; align-items: center; gap: .6rem; color: inherit; }
+.brandMark { width: 2.5rem; height: 2.5rem; }
+.brandName { font-size: 1.05rem; letter-spacing: -.035em; line-height: 1.05; }
+.header select { max-width: 10.5rem; border-radius: 999px; background-color: transparent; }
+.mobileActions { display: flex; align-items: center; gap: .5rem; }
+.mobileExplore {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: .6rem 1rem;
+  border-radius: 999px;
+  background: #163d30;
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.mobileExplore:hover { background: #2e5946; }
+.footer { margin-top: auto; background: #102e25; color: #f4f8ef; }
+.footerInvitation { display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: 4.5rem 0; border-bottom: 1px solid #ffffff26; }
+.footerInvitation h2 { font-size: clamp(2rem, 4.3vw, 3.75rem); font-weight: 400; line-height: 1.12; letter-spacing: -.055em; }
+.footerInvitation h2 span { color: #d9f6a4; }
+.footerExplore { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: 3.25rem; padding: 1rem 1.75rem; border-radius: 999px; color: #163d30; background: #d9f6a4; font-weight: 600; transition: background-color 160ms ease, transform 160ms ease; }
+.footerExplore:hover { background: #ecffd1; transform: translateY(-2px); }
+.footerGrid { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; gap: 2.5rem; padding: 3.5rem 0; }
+.footerBrand p { max-width: 17rem; margin-top: 1.5rem; color: #c3d2c9; font-size: 1rem; line-height: 1.65; }
+.lime { color: #d9f6a4; }
+.footerHeading { margin-bottom: 1rem; color: #d9f6a4; font-size: .875rem; font-weight: 500; }
+.footerLinks { display: grid; gap: .25rem; }
+.footerLinks a { display: inline-flex; align-items: center; min-height: 2.25rem; font-size: .875rem; line-height: 1.5; color: #e4ede6; text-underline-offset: .25rem; }
+.footerLinks a:hover, .footerMeta a:hover { text-decoration: underline; color: #d9f6a4; }
+.footerMeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; padding: 1.5rem 0; border-top: 1px solid #ffffff26; font-size: .8125rem; color: #c3d2c9; }
+.footerMeta select { border-color: #6b8375; background-color: #102e25; color: #edf4ec; border-radius: 999px; }
+.footer :where(a, select):focus-visible { outline-color: #d9f6a4; }
+.disclaimer { max-width: 68rem; margin: 0; padding: 0 0 2rem; color: #aabfb0; font-size: .8125rem; line-height: 1.65; }
+@media (min-width: 1280px) { .mobileActions { display: none; } }
+@media (max-width: 1000px) {
+  .footerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+  .footerBrand { grid-column: 1 / -1; display: flex; gap: 2rem; align-items: center; justify-content: space-between; }
+  .footerBrand p { margin: 0; max-width: 24rem; }
+}
+@media (max-width: 600px) {
+  .headerInner { min-height: 4.5rem; gap: .5rem; }
+  .brandMark { width: 2rem; height: 2rem; }
+  .brandName { font-size: .95rem; }
+  .mobileExplore { font-size: .8125rem; padding: .5rem .75rem; }
+  .footerInvitation { flex-direction: column; align-items: flex-start; padding: 3rem 0; gap: 1.5rem; }
+  .footerGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; padding: 2.5rem 0; }
+  .footerBrand { display: block; }
+  .footerBrand p { margin-top: 1rem; }
+  .footerLinks a { min-height: 2.75rem; }
+  .footerMeta { align-items: flex-start; }
+  .footerMeta p { flex-basis: 100%; }
+}
+@media (max-width: 380px) { .mobileExplore { display: none; } }
+@media (prefers-reduced-motion: reduce) { .footerExplore { transition: none; } .footerExplore:hover { transform: none; } }

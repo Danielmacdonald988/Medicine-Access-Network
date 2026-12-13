@@ -101,7 +101,7 @@ async function OnlineAlternatives() {
     <section lang="en" aria-labelledby="online-alternatives-heading" className="mt-5">
       <h2 id="online-alternatives-heading" className="text-xl font-medium tracking-tight text-stone-900">Guides who list online sessions</h2>
       <p className="mt-2 mb-4 max-w-2xl text-sm leading-relaxed text-stone-600">These guides did not match your search, but they list online sessions. An online listing is not worldwide availability: ask each guide whether they can work with you where you live. An inquiry is not a booking.</p>
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
         {guides.map((facilitator) => <FacilitatorCard key={facilitator.id} facilitator={facilitator} returnTo="/facilitators?remote=true" />)}
       </div>
       <Link href="/facilitators?remote=true" className="mt-4 inline-flex min-h-9 items-center gap-2 text-sm font-medium text-emerald-800 underline underline-offset-4">See all guides with online sessions<ArrowRight aria-hidden="true" className="size-4" /></Link>
@@ -180,7 +180,7 @@ async function FacilitatorGrid({ filters, page }: { filters: FacilitatorFilters;
         {t(total === 1 ? '{count} guide found' : '{count} guides found', { count: total })}
         {pageCount > 1 && ` · ${t('Showing {start}–{end}', { start: offset + 1, end: offset + facilitators.length })}`}
       </p>
-      <div className="grid grid-cols-1 gap-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
         {facilitators.map((facilitator) => <FacilitatorCard key={facilitator.id} facilitator={facilitator} returnTo={pageHref(page)} service={directorySupportIntent(filters)} />)}
       </div>
       {pageCount > 1 && (
@@ -199,8 +199,8 @@ async function GridSkeleton() {
   return (
     <div role="status" aria-label={t("Loading guides")}>
       <span className="sr-only">{t("Loading guides…")}</span>
-      <div aria-hidden="true" className="grid grid-cols-1 gap-2">
-        {Array.from({ length: 3 }).map((_, index) => <div key={index} className="h-24 animate-pulse rounded-2xl bg-stone-100 motion-reduce:animate-none" />)}
+      <div aria-hidden="true" className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
+        {Array.from({ length: 4 }).map((_, index) => <div key={index} className="h-[38rem] animate-pulse rounded-2xl bg-stone-100 motion-reduce:animate-none" />)}
       </div>
     </div>
   )

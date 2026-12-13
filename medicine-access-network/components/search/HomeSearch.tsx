@@ -1,6 +1,6 @@
 import { getTranslation } from "@/lib/i18n/server";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, MapPin, Search } from "lucide-react";
+import { Check, ChevronDown, MapPin, Search } from "lucide-react";
 import styles from "@/app/home.module.css";
 
 /** Native GET navigation keeps discovery usable before client JavaScript loads. */
@@ -52,7 +52,7 @@ export async function HomeSearch() {
         </div>
         <button className={styles.searchSubmit} type="submit">
           {" "}
-          {t("Find my support")} <ArrowRight size={19} aria-hidden />
+          {t("Find my support")}
         </button>
       </div>
       <div className={styles.underSearch}>
@@ -66,7 +66,7 @@ export async function HomeSearch() {
         </label>
         <Link href="/facilitators">
           {" "}
-          {t("Browse all guides")} <ArrowRight size={15} aria-hidden />
+          {t("Browse all guides")}
         </Link>
       </div>
     </form>
