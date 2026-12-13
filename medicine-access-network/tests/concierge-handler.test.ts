@@ -168,8 +168,20 @@ test('provider diagnostics expose only allowlisted categories and never raw erro
     [{ statusCode: '401', name: privateMarker }, 'unavailable'],
     [{ cause: { cause: { statusCode: 402 } } }, 'budget'],
     [{ cause: { cause: { cause: { statusCode: 402 } } } }, 'unavailable'],
+    [{ statusCode: 403, type: 'customer_verification_required' }, 'verification_required'],
+    [{ statusCode: 403, cause: { name: 'AI_APICallError', data: { error: { type: 'customer_verification_required', message: privateMarker } } } }, 'verification_required'],
+    [{ statusCode: 403, cause: { responseBody: JSON.stringify({ error: { code: 'customer_verification_required', message: privateMarker }, private: privateMarker }) } }, 'verification_required'],
+    [{ statusCode: 403, name: 'GatewayAccessPolicyDeniedError' }, 'access_policy'],
+    [{ statusCode: 403, data: { error: { type: 'access_policy_denied' } } }, 'access_policy'],
+    [{ statusCode: 403, name: 'GatewayForbiddenError' }, 'routing_policy'],
+    [{ statusCode: 403, response: { error: { type: 'forbidden' } } }, 'routing_policy'],
+    [{ statusCode: 403, type: privateMarker, data: { error: { code: privateMarker } } }, 'access'],
+    [{ statusCode: 403, responseBody: 'not JSON' }, 'access'],
+    [{ statusCode: 403, responseBody: JSON.stringify({ error: { type: 'customer_verification_required', message: 'x'.repeat(8192) } }) }, 'access'],
+    [{ statusCode: 403, responseBody: JSON.stringify({ error: { type: 'customer_verification_required', message: '界'.repeat(3000) } }) }, 'access'],
+    [{ statusCode: 403, cause: { cause: { cause: { data: { error: { type: 'customer_verification_required' } } } } } }, 'access'],
   ] as const) {
-    const secretError = { ...failure, message: privateMarker, responseBody: privateMarker, headers: { Authorization: privateMarker } }
+    const secretError = { message: privateMarker, responseBody: privateMarker, headers: { Authorization: privateMarker }, ...failure }
     const { deps } = dependencies({ plan: async () => { throw secretError } })
     const result = await handleConciergeRequest(request(), deps)
     assert.equal(result.status, 503)
