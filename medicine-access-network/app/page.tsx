@@ -6,7 +6,6 @@ import { organizationStructuredData, serializeStructuredData } from "@/lib/organ
 import { getTranslation } from "@/lib/i18n/server";
 import { APP_NAME, APP_TAGLINE, SITE_URL } from "@/lib/constants";
 import { InfiniteJourney } from "@/components/experience/InfiniteJourney";
-import { DiscoveryFeed } from "@/components/experience/DiscoveryFeed";
 import { SupportFinder } from "@/components/search/SupportFinder";
 import { FacilitatorCard } from "@/components/cards/FacilitatorCard";
 import { createServerSupabaseClient } from "@/lib/supabaseServer";
@@ -65,7 +64,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<Dir
     <div className={styles.home}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(organizationStructuredData()) }} />
       <InfiniteJourney />
-      <DiscoveryFeed />
 
       <div className={styles.principles}>
         <div className="network-shell"><span><Compass size={18} aria-hidden="true" />{t("Explore at your own pace")}</span><span><MessageCircle size={18} aria-hidden="true" />{t("Connect directly with guides")}</span><span><Globe2 size={18} aria-hidden="true" />{t("Discover online & local support")}</span></div>

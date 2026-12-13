@@ -8,7 +8,7 @@ import styles from './infinite-journey.module.css'
 
 interface InfiniteJourneyProps {
   /** A real destination on the page; the same route also works without JS. */
-  conciergeHref?: string
+  discoveryHref?: string
   title?: string
   description?: string
   className?: string
@@ -21,9 +21,9 @@ const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, v
 /** A bounded visual journey, driven by native page scrolling. The four portals
  * are recycled visually; no feeds, requests, scroll locks, or accumulating DOM. */
 export function InfiniteJourney({
-  conciergeHref = '#ai-discovery',
+  discoveryHref = '#find-your-start',
   title = 'A new way to find your way.',
-  description = 'Bring your curiosity. Explore your next step with the AI guide.',
+  description = 'Find support for preparation, integration, and the path in between.',
   className = '',
   headingAs: Heading = 'h1',
 }: InfiniteJourneyProps) {
@@ -138,7 +138,7 @@ export function InfiniteJourney({
 
         <div className={styles.topline}>
           <span className={styles.kicker}><Compass size={17} strokeWidth={1.5} aria-hidden="true" />{t('A little curiosity. A new perspective.')}</span>
-          <Link href={conciergeHref} className={styles.skip}>{t('Skip to AI guide')}</Link>
+          <Link href={discoveryHref} className={styles.skip}>{t('Skip to support finder')}</Link>
         </div>
 
         <div className={styles.copy}>
@@ -146,7 +146,7 @@ export function InfiniteJourney({
           <Heading id={`${id}-title`}>{t(title)}</Heading>
           <p>{t(description)}</p>
           <div className={styles.actions}>
-            <Link href={conciergeHref} className={styles.start}><Sparkles size={17} strokeWidth={1.5} aria-hidden="true" />{t('Explore with the AI guide')}</Link>
+            <Link href={discoveryHref} className={styles.start}><Sparkles size={17} strokeWidth={1.5} aria-hidden="true" />{t('Find your starting point')}</Link>
             <Link href="/facilitators" className={styles.directory}>{t('Browse the directory')}</Link>
           </div>
         </div>

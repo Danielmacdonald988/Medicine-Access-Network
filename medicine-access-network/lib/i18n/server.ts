@@ -1,8 +1,4 @@
-import { discoveryFeedMessages } from './messages/discovery-feed'
-import { aiJourneyMessages } from './messages/ai-journey'
-import { conciergePageMessages } from './messages/concierge-page'
-import { conciergeUiStartMessages } from './messages/concierge-ui-start'
-import { conciergeUiRestMessages } from './messages/concierge-ui-rest'
+import { journeyMessages } from './messages/journey'
 import { homeExperienceMessages } from './messages/home-experience'
 import { homeEditorialMessages } from './messages/home-editorial'
 import { supportFinderMessages } from './messages/support-finder'
@@ -24,6 +20,6 @@ export const getTranslation = cache(async () => {
   const preference = languagePreference(cookieStore.get(LANGUAGE_COOKIE)?.value)
   const locale = resolveLocale(preference, headerStore.get('accept-language'))
   // Catalogs stay on the server. Only this visitor's language is serialized.
-  const dictionary = dictionaryFor(locale, [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages, homeExperienceMessages, homeEditorialMessages, supportFinderMessages, aiJourneyMessages, conciergePageMessages, conciergeUiStartMessages, conciergeUiRestMessages, discoveryFeedMessages])
+  const dictionary = dictionaryFor(locale, [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages, homeExperienceMessages, homeEditorialMessages, supportFinderMessages, journeyMessages])
   return { locale, preference, dictionary, t: createTranslator(dictionary) }
 })

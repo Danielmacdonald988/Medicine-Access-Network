@@ -7,7 +7,6 @@ import { LanguageSelector } from "@/components/i18n/LanguageSelector";
 
 const footerLinks = {
   "Explore the network": [
-    { href: "/concierge", label: "AI concierge" },
     { href: "/facilitators", label: "Explore support" },
     { href: "/integration-support", label: "Find integration support" },
     { href: "/saved", label: "Saved guides" },

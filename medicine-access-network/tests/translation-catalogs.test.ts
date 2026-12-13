@@ -1,8 +1,4 @@
-import { discoveryFeedMessages } from '../lib/i18n/messages/discovery-feed'
-import { aiJourneyMessages } from '../lib/i18n/messages/ai-journey'
-import { conciergePageMessages } from '../lib/i18n/messages/concierge-page'
-import { conciergeUiStartMessages } from '../lib/i18n/messages/concierge-ui-start'
-import { conciergeUiRestMessages } from '../lib/i18n/messages/concierge-ui-rest'
+import { journeyMessages } from '../lib/i18n/messages/journey'
 import { homeExperienceMessages } from '../lib/i18n/messages/home-experience'
 import { homeEditorialMessages } from '../lib/i18n/messages/home-editorial'
 import { supportFinderMessages } from '../lib/i18n/messages/support-finder'
@@ -19,7 +15,7 @@ import { MODALITIES, MODALITY_CATEGORIES } from '../lib/constants'
 import { textSearchExpression, parseFacilitatorFilters, filterSearchParams } from '../lib/facilitator-search'
 import { createTranslator, dictionaryFor, LOCALES, type MessageCatalog } from '../lib/i18n/config'
 
-const catalogs: MessageCatalog[] = [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages, homeExperienceMessages, homeEditorialMessages, supportFinderMessages, aiJourneyMessages, conciergePageMessages, conciergeUiStartMessages, conciergeUiRestMessages, discoveryFeedMessages]
+const catalogs: MessageCatalog[] = [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages, homeExperienceMessages, homeEditorialMessages, supportFinderMessages, journeyMessages]
 const placeholders = (text: string) => [...new Set(text.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g) ?? [])].sort()
 
 test('every supported translation preserves required dynamic values', () => {
@@ -70,26 +66,5 @@ test('Irish searches work with fada accents, without accents, and in uppercase',
   assert.equal(t('${amount} USD per session', { amount: 80 }), '$80 USD in aghaidh an tseisiúin')
   for (const query of ['Cóitseáil comhtháthaithe', 'Coitseail comhthathaithe', 'CÓITSEÁIL COMHTHÁTHAITHE']) {
     assert.ok(textSearchExpression(query).includes('Integration Coaching'), query)
-  }
-})
-
-
-test('AI discovery consent and user controls have translations in every supported language', () => {
-  const messages = [
-    'AI concierge',
-    'I agree to send my message and recent conversation to Vercel AI Gateway and OpenAI for AI discovery support.',
-    'Clearing this page does not delete data already processed by the AI service.',
-    'No account needed. No messages sent to guides.',
-    'Clear conversation',
-    'Copy draft',
-    'Skip to AI guide',
-    'Choose up to four.',
-  ]
-  for (const locale of LOCALES.slice(1)) {
-    const dictionary = dictionaryFor(locale, catalogs)
-    for (const message of messages) {
-      assert.ok(Object.hasOwn(dictionary, message), `${locale}: ${message}`)
-      assert.ok(dictionary[message].trim(), `${locale}: ${message}`)
-    }
   }
 })

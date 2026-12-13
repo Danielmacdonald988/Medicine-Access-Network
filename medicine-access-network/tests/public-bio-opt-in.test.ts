@@ -15,22 +15,16 @@ test('the app, the database and the legal pages agree on the version that publis
   // The latest projection rule publishes every approved bio unless withheld.
   assert.match(read('db/migrations/20261111213000_publish_existing_bios.sql'), /case when not new\.bio_withheld then new\.bio end/)
   assert.ok(schema.lastIndexOf('case when not new.bio_withheld then new.bio end') > schema.lastIndexOf("case when new.agreement_version='2026-11-11.1'"))
-  for (const [page, version] of [
-    ['app/privacy/page.tsx', '2026-12-13.1'],
-    ['app/provider-agreement/page.tsx', '2026-11-11.1'],
-  ]) {
+  for (const page of ['app/privacy/page.tsx', 'app/provider-agreement/page.tsx']) {
     const current = read(page)
-    assert.ok(current.includes(`Version ${version}`))
+    assert.match(current, /Version 2026-11-11\.1/)
     assert.match(current, /Earlier version 2026-09-27\.1/)
-    const archived = read(page.replace('app/', `app/legal/${version}/`))
-    assert.ok(archived.includes(`canonical: "/legal/${version}/`))
+    const archived = read(page.replace('app/', 'app/legal/2026-11-11.1/'))
+    assert.match(archived, /canonical: "\/legal\/2026-11-11\.1\//)
     assert.equal(archived.replace(/canonical: "[^"]+"/, ''), current.replace(/canonical: "[^"]+"/, ''), 'archived copy has the same wording')
-    // Both prior versions remain available; privacy disclosure changes do not
-    // change the facilitator agreement version or retroactively amend archives.
-    assert.match(read(page.replace('app/', 'app/legal/2026-11-11.1/')), /Version 2026-11-11\.1/)
+    // The version guides accepted before must stay available unchanged.
     assert.match(read(page.replace('app/', 'app/legal/2026-09-27.1/')), /Version 2026-09-27\.1/)
   }
-
 })
 
 test('new submissions accept only the current agreement version', () => {
@@ -59,19 +53,4 @@ test('legal wording, the form and the profile tell guides and visitors the same 
     assert.doesNotMatch(read(file), /lineage_or_training|safety_practices|certifications/)
   }
   assert.match(read('app/admin/page.tsx'), /f\.bio_withheld \?/)
-})
-
-
-test('optional AI processing is disclosed separately and older privacy versions stay unchanged', () => {
-  const privacy = read('app/privacy/page.tsx')
-  const health = read('app/consumer-health-privacy/page.tsx')
-  assert.match(privacy, /Before your first AI request, we ask for your active consent/)
-  assert.match(privacy, /Vercel AI Gateway to OpenAI/)
-  assert.match(privacy, /This is not a promise of zero data retention/)
-  assert.match(privacy, /does not send a message to a facilitator, submit an inquiry, or book a session/)
-  assert.match(health, /you may use the directory without it/)
-  assert.match(health, /Clearing an AI conversation resets that page state, not service-provider records/)
-  assert.equal(read('app/legal/2026-12-13.1/consumer-health-privacy/page.tsx').replace(/canonical: "[^"]+"/, ''), health.replace(/canonical: "[^"]+"/, ''))
-  assert.doesNotMatch(read('app/legal/2026-11-11.1/privacy/page.tsx'), /AI concierge|OpenAI/)
-  assert.doesNotMatch(read('app/legal/2026-09-27.1/consumer-health-privacy/page.tsx'), /AI concierge|OpenAI/)
 })
