@@ -130,7 +130,8 @@ test('every actual card link carries the same context, including photo, name, se
     'next/link': { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', props, children as React.ReactNode) },
     '@/lib/seeker-navigation': navigation,
     '@/lib/constants': constants,
-    '@/lib/profile-media': { profileThumbnailUrl: () => null },
+    '@/lib/profile-media': { profileImageUrl: () => null },
+    '@/components/saved/SaveGuideButton': { SaveGuideButton: () => null },
     '@/components/i18n/TranslationProvider': { useTranslation: () => ({ t: (value: string) => value }) },
     '@/components/ui/avatar': { Avatar: passthrough, AvatarFallback: passthrough, AvatarImage: () => null },
     './provider-row.module.css': { __esModule: true, default: {} },
@@ -148,4 +149,34 @@ test('every actual card link carries the same context, including photo, name, se
   const links = [...html.matchAll(/href="([^"]*)"/g)].map(match => match[1].replaceAll('&amp;', '&'))
   assert.equal(links.length, 4)
   assert.ok(links.every(href => href === profileDiscoveryHref('guide-id', returnTo, INTEGRATION_SERVICE)))
+})
+
+test('homepage native search carries selected preparation and integration into inquiry defaults', async () => {
+  const { createRequire } = await import('node:module')
+  const { createElement } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const require = createRequire(import.meta.url)
+  const mocks: Record<string, unknown> = {
+    'next/link': { __esModule: true, default: ({ children, ...props }: Record<string, unknown>) => createElement('a', props, children as React.ReactNode) },
+    '@/lib/i18n/server': { getTranslation: async () => ({ t: (value: string) => value }) },
+    '@/app/home.module.css': { __esModule: true, default: {} },
+  }
+  const code = ts.transpileModule(readFileSync(new URL('../components/search/HomeSearch.tsx', import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2020, esModuleInterop: true },
+  }).outputText
+  const loaded = { exports: {} as { HomeSearch: () => Promise<React.ReactNode> } }
+  new Function('require', 'module', 'exports', code)((name: string) => name in mocks ? mocks[name] : require(name), loaded, loaded.exports)
+  const html = renderToStaticMarkup(await loaded.exports.HomeSearch())
+  assert.match(html, /<form[^>]*action="\/facilitators"[^>]*method="get"/)
+  const field = html.match(/<select[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/select>/)
+  assert.ok(field)
+  const values = [...field[2].matchAll(/<option value="([^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&'))
+  for (const service of [INTEGRATION_SERVICE, PREPARATION_SERVICE]) {
+    assert.ok(values.includes(service))
+    const filters = parseFacilitatorFilters(new URLSearchParams({ [field[1]]: service, remote: 'true' }))
+    const profile = new URL(profileDiscoveryHref('guide-id', '/facilitators', directorySupportIntent(filters)), 'https://site.test')
+    assert.equal(initialSupportSelection(profile.searchParams.get('service'), [service]), service)
+    assert.equal(filters.remote, true)
+  }
+  for (const value of values) assert.equal(parseFacilitatorFilters(new URLSearchParams({ [field[1]]: value })).modalities[0], value)
 })

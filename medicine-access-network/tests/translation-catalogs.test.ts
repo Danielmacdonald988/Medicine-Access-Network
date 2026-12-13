@@ -1,3 +1,7 @@
+import { journeyMessages } from '../lib/i18n/messages/journey'
+import { homeExperienceMessages } from '../lib/i18n/messages/home-experience'
+import { homeEditorialMessages } from '../lib/i18n/messages/home-editorial'
+import { supportFinderMessages } from '../lib/i18n/messages/support-finder'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { commonMessages } from '../lib/i18n/messages/common'
@@ -11,7 +15,7 @@ import { MODALITIES, MODALITY_CATEGORIES } from '../lib/constants'
 import { textSearchExpression, parseFacilitatorFilters, filterSearchParams } from '../lib/facilitator-search'
 import { createTranslator, dictionaryFor, LOCALES, type MessageCatalog } from '../lib/i18n/config'
 
-const catalogs: MessageCatalog[] = [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages]
+const catalogs: MessageCatalog[] = [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages, homeExperienceMessages, homeEditorialMessages, supportFinderMessages, journeyMessages]
 const placeholders = (text: string) => [...new Set(text.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g) ?? [])].sort()
 
 test('every supported translation preserves required dynamic values', () => {

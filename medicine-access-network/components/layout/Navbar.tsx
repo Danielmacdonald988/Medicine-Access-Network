@@ -16,7 +16,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Logomark } from "@/components/icons/logomark";
-import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import styles from "./layout.module.css";
 import { useRef, useState } from "react";
 import { SavedGuidesLink } from "@/components/saved/SavedGuidesLink";
 
@@ -48,25 +49,8 @@ export function Navbar({ user }: NavbarProps) {
 
   return (
     <>
-      {pathname === "/" && (
-        <div className="hidden min-h-9 flex-wrap items-center justify-center gap-x-2 gap-y-1 bg-[#e8eddf] px-4 py-2 text-center text-xs text-foreground min-[761px]:flex">
-          <span
-            className="size-1.5 rounded-full bg-[#6f8654]"
-            aria-hidden="true"
-          />
-          <span>{t("A new way to find your people.")}</span>
-          <Link
-            href="/facilitators"
-            className="inline-flex items-center gap-1.5 border-b border-[#779070] font-medium hover:text-primary"
-          >
-            {" "}
-            {t("Explore the network")}{" "}
-            <ArrowRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
-      )}
       <header
-        className="sticky top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur"
+        className={styles.header}
         onKeyDown={(event) => {
           if (event.key === "Escape" && mobileOpen) {
             event.preventDefault();
@@ -75,17 +59,17 @@ export function Navbar({ user }: NavbarProps) {
           }
         }}
       >
-        <div className="network-shell flex h-20 items-center justify-between gap-5 xl:h-24">
+        <div className={`network-shell ${styles.headerInner}`}>
           {/* Logo */}
           <Link
             href="/"
             aria-label={t("{appName} home", { appName: APP_NAME })}
-            className="flex shrink-0 items-center gap-2 text-foreground"
+            className={styles.brand}
           >
-            <Logomark className="size-9 sm:size-11" />
+            <Logomark className={styles.brandMark} />
             <span
               aria-hidden="true"
-              className="text-base leading-[1.02] tracking-[-0.035em] sm:text-lg"
+              className={styles.brandName}
             >
               the facilitator
               <br />
@@ -97,7 +81,7 @@ export function Navbar({ user }: NavbarProps) {
           {/* Desktop nav */}
           <nav
             aria-label={t("Main navigation")}
-            className="hidden items-center gap-5 xl:flex"
+            className="hidden items-center gap-4 xl:flex"
           >
             {navLinks.map(({ href, label }) => (
               <Link
@@ -177,23 +161,28 @@ export function Navbar({ user }: NavbarProps) {
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-12 gap-2.5 rounded-lg border-[#a7b3a0] bg-transparent px-4 text-foreground hover:bg-secondary"
+                  className="h-11 rounded-full border-[#163d30] bg-[#163d30] px-5 text-white hover:bg-[#254f3e] hover:text-white"
                   asChild
                 >
                   <Link href="/signup">
                     {t("List your practice")}{" "}
-                    <ArrowUpRight className="size-4" aria-hidden="true" />
                   </Link>
                 </Button>
               </>
             )}
           </div>
 
+          <div className={styles.mobileActions}>
+            {!user && (
+              <Link href="/facilitators" className={styles.mobileExplore}>
+                {t("Explore support")}
+              </Link>
+            )}
           {/* Mobile menu toggle */}
           <button
             ref={menuButton}
             type="button"
-            className="flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:hidden"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring xl:hidden"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={t(mobileOpen ? "Close menu" : "Open menu")}
             aria-expanded={mobileOpen}
@@ -205,25 +194,14 @@ export function Navbar({ user }: NavbarProps) {
               <Menu className="h-5 w-5" />
             )}
           </button>
-        </div>
-
-        {!user && (
-          <div className="network-shell pb-3 xl:hidden">
-            <Link
-              href="/facilitators"
-              className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              {t("Explore support")}
-              <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-            </Link>
           </div>
-        )}
+        </div>
 
         {/* Mobile nav */}
         {mobileOpen && (
           <div
             id="mobile-navigation"
-            className="max-h-[calc(100dvh-9rem)] overflow-y-auto border-t border-border bg-background py-4 xl:hidden"
+            className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-border bg-background py-4 xl:hidden"
             onClick={(event) => {
               if ((event.target as HTMLElement).closest("a"))
                 setMobileOpen(false);
@@ -299,8 +277,7 @@ export function Navbar({ user }: NavbarProps) {
                     </Button>
                     <Button className="h-11" asChild>
                       <Link href="/signup">
-                        {t("List your practice")}{" "}
-                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                        {t("List your practice")}
                       </Link>
                     </Button>
                   </div>

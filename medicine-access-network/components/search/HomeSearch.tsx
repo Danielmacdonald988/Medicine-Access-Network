@@ -1,6 +1,6 @@
 import { getTranslation } from "@/lib/i18n/server";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown, MapPin, Search } from "lucide-react";
+import { Check, ChevronDown, MapPin, Search } from "lucide-react";
 import styles from "@/app/home.module.css";
 
 /** Native GET navigation keeps discovery usable before client JavaScript loads. */
@@ -20,16 +20,16 @@ export async function HomeSearch() {
           <div>
             <label htmlFor="home-support">{t("What kind of support?")}</label>
             <div className={styles.selectWrap}>
-              <select id="home-support" name="q" defaultValue="">
+              <select id="home-support" name="modality" defaultValue="">
                 <option value="">{t("All practices")}</option>
-                <option value="preparation">
+                <option value="Preparation education">
                   {t("Psychedelic preparation")}
                 </option>
-                <option value="integration">{t("Integration")}</option>
-                <option value="breathwork">{t("Breathwork")}</option>
-                <option value="somatic">{t("Somatic practices")}</option>
-                <option value="meditation">{t("Meditation")}</option>
-                <option value="recovery">{t("Recovery support")}</option>
+                <option value="Integration conversations">{t("Integration")}</option>
+                <option value="Breathwork">{t("Breathwork")}</option>
+                <option value="Somatic practices">{t("Somatic practices")}</option>
+                <option value="Meditation & mindfulness">{t("Meditation")}</option>
+                <option value="Peer recovery support">{t("Recovery support")}</option>
               </select>
               <ChevronDown size={16} aria-hidden />
             </div>
@@ -52,7 +52,7 @@ export async function HomeSearch() {
         </div>
         <button className={styles.searchSubmit} type="submit">
           {" "}
-          {t("Find my support")} <ArrowRight size={19} aria-hidden />
+          {t("Find my support")}
         </button>
       </div>
       <div className={styles.underSearch}>
@@ -66,7 +66,7 @@ export async function HomeSearch() {
         </label>
         <Link href="/facilitators">
           {" "}
-          {t("Browse all guides")} <ArrowRight size={15} aria-hidden />
+          {t("Browse all guides")}
         </Link>
       </div>
     </form>

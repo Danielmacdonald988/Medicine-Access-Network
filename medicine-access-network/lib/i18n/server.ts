@@ -1,3 +1,7 @@
+import { journeyMessages } from './messages/journey'
+import { homeExperienceMessages } from './messages/home-experience'
+import { homeEditorialMessages } from './messages/home-editorial'
+import { supportFinderMessages } from './messages/support-finder'
 import 'server-only'
 
 import { cache } from 'react'
@@ -16,6 +20,6 @@ export const getTranslation = cache(async () => {
   const preference = languagePreference(cookieStore.get(LANGUAGE_COOKIE)?.value)
   const locale = resolveLocale(preference, headerStore.get('accept-language'))
   // Catalogs stay on the server. Only this visitor's language is serialized.
-  const dictionary = dictionaryFor(locale, [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages])
+  const dictionary = dictionaryFor(locale, [commonMessages, resourceMessages, platformMessages, discoveryMessages, directoryMessages, accountsMessages, dashboardMessages, homeExperienceMessages, homeEditorialMessages, supportFinderMessages, journeyMessages])
   return { locale, preference, dictionary, t: createTranslator(dictionary) }
 })
