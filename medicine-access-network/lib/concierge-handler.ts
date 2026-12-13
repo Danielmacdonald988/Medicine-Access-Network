@@ -15,6 +15,36 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
   return Response.json(body, { status, headers: { ...CONCIERGE_RESPONSE_HEADERS, ...headers } })
 }
 
+/** Return only a fixed diagnostic category. Never serialize provider messages,
+ * response bodies, request headers, generated text, or arbitrary error names. */
+export function providerFailureReason(error: unknown): 'authentication' | 'budget' | 'access' | 'rate_limit' | 'output_validation' | 'timeout' | 'unavailable' {
+  let current = error
+  for (let depth = 0; depth < 3; depth++) {
+    if (typeof current !== 'object' || current === null) break
+    try {
+      const failure = current as { statusCode?: unknown; name?: unknown; cause?: unknown }
+      switch (failure.statusCode) {
+        case 401: return 'authentication'
+        case 402: return 'budget'
+        case 403: return 'access'
+        case 429: return 'rate_limit'
+        case 408: return 'timeout'
+      }
+      switch (failure.name) {
+        case 'AI_NoObjectGeneratedError':
+        case 'ZodError': return 'output_validation'
+        case 'AbortError':
+        case 'TimeoutError': return 'timeout'
+      }
+      current = failure.cause
+    } catch {
+      // Even a hostile getter cannot make diagnostics expose an error value.
+      return 'unavailable'
+    }
+  }
+  return 'unavailable'
+}
+
 /** Fixed destinations and server-owned profile records are never model URLs.
  * Non-discovery intents cannot generate profile matches or outreach drafts. */
 export async function handleConciergeRequest(request: Request, deps: ConciergeDependencies) {
@@ -31,8 +61,8 @@ export async function handleConciergeRequest(request: Request, deps: ConciergeDe
   let plan: ConciergePlan
   try {
     plan = await deps.plan(parsed.data, request.signal)
-  } catch {
-    return json({ error: 'The AI could not complete this request. Please try again later, or explore the directory directly.', code: 'ai_unavailable' }, 503)
+  } catch (failure) {
+    return json({ error: 'The AI could not complete this request. Please try again later, or explore the directory directly.', code: 'ai_unavailable', reason: providerFailureReason(failure) }, 503)
   }
   if (plan.intent !== 'discover') {
     const urgent = plan.intent === 'urgent'

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { handleConciergeRequest, type ConciergeDependencies } from '../lib/concierge-handler'
+import { handleConciergeRequest, providerFailureReason, type ConciergeDependencies } from '../lib/concierge-handler'
 import type { ConciergeDirectoryResult } from '../lib/concierge-directory'
 import type { ConciergePlan } from '../lib/concierge-plan'
 import { CONCIERGE_RESPONSE_HEADERS } from '../lib/concierge-safety'
@@ -146,10 +146,46 @@ test('provider failures return generic uncached errors and never fall through to
     assertPrivate(result)
     const body = await result.json()
     assert.equal(body.code, 'ai_unavailable')
+    assert.equal(body.reason, 'unavailable')
     assert.equal(body.profiles, undefined)
     assert.doesNotMatch(JSON.stringify(body), new RegExp(privateMarker))
     assert.deepEqual(calls, { available: 1, limit: 1, plan: 1, retrieve: 0 })
   }
+})
+
+test('provider diagnostics expose only allowlisted categories and never raw error data', async () => {
+  for (const [failure, reason] of [
+    [{ statusCode: 401 }, 'authentication'],
+    [{ statusCode: 402 }, 'budget'],
+    [{ statusCode: 403 }, 'access'],
+    [{ statusCode: 429 }, 'rate_limit'],
+    [{ statusCode: 408 }, 'timeout'],
+    [{ name: 'AbortError' }, 'timeout'],
+    [{ name: 'TimeoutError' }, 'timeout'],
+    [{ name: 'AI_NoObjectGeneratedError' }, 'output_validation'],
+    [{ name: 'ZodError' }, 'output_validation'],
+    [{ statusCode: 500, name: privateMarker }, 'unavailable'],
+    [{ statusCode: '401', name: privateMarker }, 'unavailable'],
+    [{ cause: { cause: { statusCode: 402 } } }, 'budget'],
+    [{ cause: { cause: { cause: { statusCode: 402 } } } }, 'unavailable'],
+  ] as const) {
+    const secretError = { ...failure, message: privateMarker, responseBody: privateMarker, headers: { Authorization: privateMarker } }
+    const { deps } = dependencies({ plan: async () => { throw secretError } })
+    const result = await handleConciergeRequest(request(), deps)
+    assert.equal(result.status, 503)
+    assertPrivate(result)
+    const body = await result.json()
+    assert.deepEqual(body, {
+      error: 'The AI could not complete this request. Please try again later, or explore the directory directly.',
+      code: 'ai_unavailable',
+      reason,
+    })
+    assert.doesNotMatch(JSON.stringify(body), new RegExp(privateMarker))
+  }
+  const cyclic: { cause?: unknown } = {}
+  cyclic.cause = cyclic
+  assert.equal(providerFailureReason(cyclic), 'unavailable')
+  assert.equal(providerFailureReason({ get statusCode() { throw new Error(privateMarker) } }), 'unavailable')
 })
 
 test('directory failures never expose provider output, database errors or unverified fallback matches', async () => {
