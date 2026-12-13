@@ -142,3 +142,6 @@
   .closing { padding-block: 4rem; }
 }
 @media(prefers-reduced-motion: reduce) { .guideSkeleton { animation: none; } .primaryButton,.ghostButton,.outlineButton,.darkButton { transition: none; } }
+
+/* Allow longer translated headlines to retain the same visual hierarchy. */
+:global(html:not([lang="en"])) .hero h1 { font-size: clamp(3rem, 6vw, 5.6rem); overflow-wrap: break-word; }

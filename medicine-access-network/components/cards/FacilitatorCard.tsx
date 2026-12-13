@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useState } from 'react'
 import { MapPin, Video } from 'lucide-react'
 import { profileDiscoveryHref } from '@/lib/seeker-navigation'
 import { useTranslation } from '@/components/i18n/TranslationProvider'
@@ -14,6 +15,8 @@ import styles from './provider-row.module.css'
 export function FacilitatorCard({ facilitator: f, returnTo, service }: { facilitator: FacilitatorSearchResult; returnTo?: string; service?: string }) {
   const { t } = useTranslation()
   const photo = profileImageUrl(f.image_paths?.[0])
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+  const hasPhoto = Boolean(photo && photo !== failedPhoto)
   const href = profileDiscoveryHref(f.id, returnTo, service)
   const initials = f.display_name.trim().split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase()
   const services = profileServices(f.modalities)
@@ -27,10 +30,10 @@ export function FacilitatorCard({ facilitator: f, returnTo, service }: { facilit
 
   return (
     <article className={styles.card}>
-      <div className={`${styles.portrait} ${!photo ? styles.monogramPortrait : ""}`}>
+      <div className={`${styles.portrait} ${!hasPhoto ? styles.monogramPortrait : ""}`}>
         <Link href={href} tabIndex={-1} aria-hidden="true" className={styles.photo}>
           <Avatar className={styles.avatar}>
-            {photo && <AvatarImage src={photo} alt="" loading="lazy" decoding="async" className={styles.image} />}
+            {photo && <AvatarImage src={photo} alt="" loading="lazy" decoding="async" onLoadingStatusChange={(status) => { if (status === "error") setFailedPhoto(photo) }} className={styles.image} />}
             <AvatarFallback className={styles.fallback}>{initials}</AvatarFallback>
           </Avatar>
         </Link>
